@@ -1,0 +1,54 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harihar-drawings",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-26",
+  // The worker runs first for every request so API routes and security headers apply everywhere;
+  // anything else falls through to the built client, with unknown paths (like /s/<token>) getting index.html.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true },
+  // draw.hariharprasad.com is the only origin: GitHub sign-in is registered for it alone.
+  "routes": [{ "pattern": "draw.hariharprasad.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "EXCALIDRAW_DB",
+      "database_name": "harihar-excalidraw",
+      "database_id": "f0ac3d59-20db-47fb-94b2-32eb32a1ba78"
+    }
+  ],
+  // Public settings. GITHUB_CLIENT_SECRET is a Worker secret and never lives in this file.
+  // Set SIGNUPS_OPEN to "false" to stop new accounts while letting existing users sign in.
+  "vars": {
+    "GITHUB_CLIENT_ID": "Ov23liRKN85eGY060q1s",
+    "SIGNUPS_OPEN": "true",
+    "MAX_BOARDS_PER_USER": "200",
+    "MAX_SCENE_BYTES": "5242880",
+    "MAX_STORAGE_BYTES_PER_USER": "209715200",
+    "MAX_LIBRARY_BYTES": "20971520"
+  },
+  // One room per drawing coordinates live editing. SQLite-backed so it runs on the free plan.
+  "durable_objects": {
+    "bindings": [
+      { "name": "BOARD_ROOMS", "class_name": "BoardRoom" },
+      // One per person: pushes "your drawing list changed" to their open tabs.
+      { "name": "USER_CHANNELS", "class_name": "UserChannel" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["BoardRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["UserChannel"] }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "EXCALIDRAW_FILES",
+      "bucket_name": "harihar-excalidraw-files"
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #111;
+  background: #fff;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; min-height: 100%; margin: 0; }
+button, input { font: inherit; }
+button { color: inherit; }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  width: 100%;
+  min-height: 100dvh;
+  background: #fff;
+  transition: grid-template-columns .18s ease;
+}
+.workspace.sidebar-collapsed { grid-template-columns: 44px minmax(0, 1fr); }
+
+.sidebar { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 12px; overflow: hidden; border-right: 1px solid #ddd; background: #fff; }
+.brand-row, .editor-header { display: flex; align-items: center; justify-content: space-between; }
+.brand-row { height: 36px; margin: 0 34px 10px 0; }
+.brand-row h1 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+
+.icon-button, .board-actions button, .collapse-button {
+  display: grid; place-items: center; border: 0; border-radius: 3px; color: #111; background: transparent; cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+.icon-button { width: 30px; height: 30px; font-size: 17px; }
+.icon-button.primary { color: #fff; background: #111; }
+.collapse-button { width: 28px; height: 28px; font-size: 14px; }
+.collapse-button:hover, .icon-button:hover, .board-actions button:hover { background: #eee; }
+.sidebar-toggle { position: absolute; top: 16px; right: 8px; }
+button:active { transform: translateY(1px) scale(.98); }
+
+.board-list { display: grid; flex: 1; align-content: start; gap: 1px; min-height: 0; overflow-y: auto; }
+.board-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-radius: 3px; }
+.board-row:hover, .board-row.active { background: #eee; }
+.board-select { min-width: 0; padding: 9px 8px; border: 0; color: #111; text-align: left; background: transparent; cursor: pointer; }
+.board-select strong, .board-select span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-select strong { font-size: 13px; font-weight: 500; }
+.board-select span { margin-top: 2px; color: #777; font-size: 10px; }
+.board-actions { display: flex; padding-right: 6px; opacity: 0; }
+.board-row:hover .board-actions, .board-row:focus-within .board-actions { opacity: 1; }
+.board-actions button { width: 26px; height: 26px; font-size: 14px; }
+.sidebar-collapsed .brand-row, .sidebar-collapsed .board-list, .sidebar-collapsed .account-row { display: none; }
+.sidebar-collapsed .sidebar { padding: 12px 7px; }
+.sidebar-collapsed .sidebar-toggle { top: 16px; right: 7px; }
+
+.editor-shell { display: grid; grid-template-rows: 44px minmax(0, 1fr); min-width: 0; height: 100dvh; transition: grid-template-rows .18s ease; }
+.editor-shell.header-collapsed { grid-template-rows: 0 minmax(0, 1fr); }
+.editor-header { min-height: 0; padding: 0 8px 0 14px; overflow: hidden; border-bottom: 1px solid #ddd; background: #fff; }
+.editor-header strong { font-size: 13px; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.mermaid-trigger { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid #ddd; border-radius: 3px; color: #111; background: #fff; font-size: 11px; cursor: pointer; }
+.mermaid-trigger:hover { border-color: #111; }
+.mermaid-trigger svg { font-size: 14px; }
+.canvas-wrap { min-height: 0; position: relative; background: #fff; }
+.canvas-wrap > .excalidraw { height: 100%; }
+/* Match Excalidraw's chrome to the surrounding monochrome shell without limiting canvas colors. */
+.excalidraw {
+  --ui-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-primary: #111;
+  --color-primary-darker: #222;
+  --color-primary-darkest: #111;
+  --color-surface-primary-container: #eee;
+  --color-on-primary-container: #111;
+  --color-brand-active: #111;
+  --focus-highlight-color: #111;
+  --select-highlight-color: #111;
+  --shadow-island: 0 0 0 1px #ddd;
+  --border-radius-lg: 4px;
+}
+.header-toggle { position: absolute; top: 6px; right: 6px; z-index: 2; border: 1px solid #ddd; background: #fff; }
+/* Lives in Excalidraw's top-right toolbar, next to the Library button, sized like its buttons. */
+.header-toggle-inline { display: grid; width: var(--lg-button-size, 2.25rem); height: var(--lg-button-size, 2.25rem); place-items: center; padding: 0; border: 0; border-radius: var(--border-radius-lg); color: var(--icon-fill-color, #111); background: var(--island-bg-color, #fff); box-shadow: var(--shadow-island); font-size: 16px; cursor: pointer; }
+.header-toggle-inline:hover { background: var(--button-hover-bg, #eee); }
+.board-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.board-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-title span { flex: none; color: #666; font-size: 11px; }
+.board-section { margin: 14px 8px 4px; color: #777; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.public-shell { display: grid; grid-template-rows: 44px minmax(0, 1fr); height: 100dvh; }
+.github-button.compact { height: 30px; padding: 0 10px; font-size: 12px; }
+.github-button.compact svg { width: 15px; height: 15px; }
+button.save-status { padding: 0; border: 0; background: transparent; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+.share-dialog { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(560px, 100%); max-height: calc(100dvh - 48px); border: 1px solid #111; background: #fff; }
+.share-body { display: grid; align-content: start; gap: 14px; padding: 16px; overflow-y: auto; }
+.share-dialog .solid-button, .share-dialog .text-button { font-size: 13px; }
+.share-dialog input { height: 34px; min-width: 0; padding: 0 8px; border: 1px solid #bbb; border-radius: 2px; color: #111; background: #fff; font-size: 13px; }
+.share-dialog input:focus { border-color: #111; outline: none; }
+.share-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.share-error { margin: 0; color: #111; font-size: 12px; }
+.share-loading { height: 80px; background: linear-gradient(100deg, #eee 25%, #f7f7f7 40%, #eee 55%); background-size: 220% 100%; animation: shimmer 1.4s infinite; }
+.share-members { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.share-members li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 6px 0; }
+.share-members img { border-radius: 50%; background: #eee; }
+.share-members strong, .share-members span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-members strong { font-size: 13px; font-weight: 500; }
+.share-members span { color: #777; font-size: 11px; }
+.share-members .share-empty { display: block; color: #777; font-size: 12px; }
+.share-link { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid #ddd; }
+.share-link-setting { display: grid; gap: 6px; }
+.share-link-setting > span { color: #555; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.share-link-setting .select-button { width: 100%; }
+.share-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
+.share-link-row input { font: 12px "SFMono-Regular", Consolas, "Liberation Mono", monospace; color: #444; }
+.share-link-row .text-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+
+.save-status { display: inline-flex; align-items: center; gap: 5px; color: #666; font-size: 11px; }
+.save-status svg { font-size: 15px; }
+.save-status.saved, .save-status.error, .form-error { color: #111; }
+.spin { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state, .canvas-empty {
+  display: grid; justify-items: start; gap: 7px; color: #666; background: transparent;
+}
+.empty-state { width: 100%; padding: 16px 8px; border: 0; text-align: left; cursor: pointer; }
+.empty-state svg, .canvas-empty svg { font-size: 22px; }
+.empty-state strong { color: #111; font-size: 13px; }
+.empty-state span { font-size: 12px; }
+.canvas-empty { place-content: center; justify-items: center; height: 100%; }
+
+.login-shell { display: grid; min-height: 100dvh; place-items: center; padding: 24px; background: #fff; }
+.login-form { display: grid; width: min(100%, 280px); gap: 14px; }
+.login-form h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; text-align: center; }
+.github-button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid #111; border-radius: 2px; color: #fff; background: #111; font-size: 14px; font-weight: 500; text-decoration: none; }
+.github-button:hover { background: #333; }
+.github-button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.github-button svg { width: 18px; height: 18px; }
+.account-row { display: flex; align-items: center; gap: 8px; margin: 8px -12px -12px; padding: 10px 12px; border-top: 1px solid #ddd; font-size: 13px; }
+.account-row img { flex: none; border-radius: 50%; }
+.account-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-row button { display: grid; flex: none; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 2px; color: #555; background: transparent; cursor: pointer; }
+.account-row button:hover { color: #111; background: #eee; }
+.login-form label { font-size: 14px; font-weight: 500; }
+.login-form input { width: 100%; height: 38px; padding: 8px 10px; border: 1px solid #aaa; border-radius: 2px; color: #111; background: #fff; outline: none; }
+.login-form input:focus { border-color: #111; }
+.login-form button, .inline-error button { padding: 9px 12px; border: 1px solid #111; border-radius: 2px; color: #fff; background: #111; cursor: pointer; }
+.login-form button { margin: 0; }
+.form-error { margin: 8px 0 0 !important; font-size: 12px; }
+
+.loading-screen, .canvas-loading { display: grid; gap: 16px; min-height: 100dvh; padding: 28px; background: #fff; }
+.canvas-loading { min-height: 100%; }
+.skeleton-line, .skeleton-canvas { background: linear-gradient(100deg, #eee 25%, #f7f7f7 40%, #eee 55%); background-size: 220% 100%; animation: shimmer 1.4s infinite; }
+.skeleton-line { width: 220px; height: 32px; }
+.skeleton-canvas { min-height: 420px; }
+@keyframes shimmer { to { background-position-x: -220%; } }
+.inline-error { display: grid; place-content: center; justify-items: center; height: 100%; color: #111; }
+
+.mermaid-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; z-index: 5; background: rgba(255, 255, 255, .88); }
+.mermaid-dialog { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(980px, 100%); height: min(680px, calc(100dvh - 48px)); border: 1px solid #111; background: #fff; }
+.mermaid-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 24px; padding: 16px; border-bottom: 1px solid #ddd; }
+.mermaid-dialog-header h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.mermaid-dialog-header p { margin: 5px 0 0; color: #666; font-size: 11px; }
+.mermaid-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.mermaid-source, .mermaid-preview { display: grid; grid-template-rows: 32px minmax(0, 1fr); min-width: 0; min-height: 0; }
+.mermaid-source { border-right: 1px solid #ddd; }
+.mermaid-source > span, .mermaid-preview > span { display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid #ddd; color: #555; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.mermaid-source textarea { width: 100%; height: 100%; resize: none; padding: 14px; border: 0; outline: 0; color: #111; background: #fff; font: 12px/1.6 "SFMono-Regular", Consolas, "Liberation Mono", monospace; tab-size: 2; }
+.mermaid-preview-stage { display: grid; min-height: 0; place-items: center; overflow: auto; padding: 18px; background: #fafafa; }
+.mermaid-preview-svg { width: 100%; height: 100%; min-height: 0; filter: grayscale(1); transition: opacity .15s; }
+.mermaid-preview-svg svg { display: block; width: 100%; height: 100%; }
+.mermaid-preview-stage.is-updating .mermaid-preview-svg { opacity: .45; }
+.mermaid-preview-stage > p { max-width: 44ch; margin: 0; color: #777; font-size: 12px; text-align: center; }
+.mermaid-preview-stage .mermaid-error { color: #111; text-align: left; white-space: pre-wrap; }
+.mermaid-preview-loading { width: 70%; height: 60%; background: linear-gradient(100deg, #eee 25%, #fff 40%, #eee 55%); background-size: 220% 100%; animation: shimmer 1.4s infinite; }
+.mermaid-dialog-footer { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 8px 12px; border-top: 1px solid #ddd; }
+.mermaid-dialog-footer > div { display: flex; gap: 8px; margin-left: auto; }
+.text-button, .solid-button { min-width: 72px; height: 34px; padding: 0 12px; border: 1px solid #111; border-radius: 2px; cursor: pointer; }
+.text-button { color: #111; background: #fff; }
+.solid-button { color: #fff; background: #111; }
+.solid-button:disabled { border-color: #bbb; color: #777; background: #eee; cursor: default; }
+.text-button:hover { background: #f2f2f2; }
+.solid-button:not(:disabled):hover { background: #333; }
+/* Red is reserved for actions that delete or remove something. */
+.solid-button.danger { border-color: #c4271d; background: #c4271d; }
+.solid-button.danger:not(:disabled):hover { border-color: #a11f17; background: #a11f17; }
+.text-button:focus-visible, .solid-button:focus-visible, .select-button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+
+/* App dialogs (confirm / alert / prompt) share the flat, square look of the share dialog. */
+.dialog-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(255, 255, 255, .88); }
+.app-dialog { display: grid; width: min(400px, 100%); margin: 0; border: 1px solid #111; background: #fff; }
+.app-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 12px 0 16px; }
+.app-dialog h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.app-dialog-body { display: grid; gap: 12px; padding: 8px 16px 4px; }
+.app-dialog-body p { margin: 0; color: #444; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.app-dialog-body label { display: grid; gap: 6px; }
+.app-dialog-body label > span { color: #555; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.app-dialog-body input { height: 34px; padding: 0 8px; border: 1px solid #bbb; border-radius: 2px; color: #111; background: #fff; font-size: 13px; outline: none; }
+.app-dialog-body input:focus { border-color: #111; }
+.app-dialog footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px; }
+.app-dialog footer button { font-size: 13px; }
+
+/* Dropdowns: a flat button with a caret, and a square menu with a check on the current choice. */
+.select-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; min-width: 0; padding: 0 10px; border: 1px solid #bbb; border-radius: 2px; color: #111; background: #fff; font-size: 13px; text-align: left; cursor: pointer; }
+.select-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-button svg { flex: none; font-size: 12px; color: #555; transition: transform .15s ease; }
+.select-button:hover:not(:disabled), .select-button.open { border-color: #111; }
+.select-button.open svg { transform: rotate(180deg); }
+.select-button:disabled { color: #888; background: #f5f5f5; cursor: default; }
+.select-menu { position: fixed; z-index: 30; max-width: calc(100vw - 16px); margin: 0; padding: 4px 0; overflow-y: auto; border: 1px solid #111; background: #fff; list-style: none; outline: none; }
+.select-menu li { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 8px; padding: 8px 12px 8px 10px; color: #111; font-size: 13px; cursor: pointer; }
+.select-menu li.active { background: #eee; }
+.select-check { display: grid; place-items: center; height: 18px; font-size: 13px; }
+.select-label { display: grid; gap: 2px; }
+.select-label strong { font-weight: 500; white-space: nowrap; }
+.select-label small { color: #777; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .workspace, .workspace.sidebar-collapsed { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .sidebar { padding: 8px; border-right: 0; border-bottom: 1px solid #ddd; overflow-x: auto; }
+  .brand-row { padding: 0 2px 10px; }
+  .board-list { display: flex; width: max-content; }
+  .board-row { min-width: 168px; }
+  .board-actions { opacity: 1; }
+  .sidebar-collapsed .sidebar { height: 44px; padding: 8px; overflow: hidden; }
+  .sidebar-toggle, .sidebar-collapsed .sidebar-toggle { top: 8px; right: 8px; }
+  .editor-shell { height: calc(100dvh - 110px); }
+  .sidebar-collapsed .editor-shell { height: calc(100dvh - 44px); }
+  .mermaid-trigger span { display: none; }
+  .mermaid-backdrop { padding: 0; }
+  .share-dialog { width: 100%; max-height: 100dvh; height: 100dvh; border: 0; }
+  .share-invite { grid-template-columns: minmax(0, 1fr) auto; }
+  .share-invite .solid-button { grid-column: 1 / -1; }
+  .board-title span { display: none; }
+  .board-section { margin: 0 8px; align-self: center; }
+  .mermaid-dialog { width: 100%; height: 100dvh; border: 0; }
+  .mermaid-dialog-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .mermaid-source { border-right: 0; border-bottom: 1px solid #ddd; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+.share-dialog .mermaid-dialog-header { align-items: center; padding: 12px 12px 12px 16px; }
+
+/* Tooltips: flat black label with the shortcut in small key caps. */
+.tip { position: fixed; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 5px 8px; color: #fff; background: #111; font-size: 12px; line-height: 1.3; white-space: nowrap; pointer-events: none; animation: tip-in .12s ease-out; }
+.tip-below { transform: translateX(-50%); }
+.tip-right { transform: translateY(-50%); }
+.tip-left { transform: translate(-100%, -50%); }
+.tip-keys { display: inline-flex; gap: 3px; }
+.tip kbd { min-width: 18px; padding: 1px 4px; border: 1px solid #555; color: #ddd; font: 11px/1.3 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-align: center; }
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
