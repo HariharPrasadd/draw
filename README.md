@@ -1,68 +1,48 @@
-# Drawings
+# Draw
 
-A self-hosted Excalidraw workspace for `draw.hariharprasad.com` with live collaboration. One Cloudflare Worker serves the React client (as static assets) and the API, a Durable Object per drawing runs live editing, drawings, accounts and sharing live in D1, and embedded images and each person's library live in R2.
+Excalidraw with save files, live collaboration, Github OAuth, persistent libraries, and a built in Mermaid editor, for free. You can use it at draw.hariharprasad.com or self host it. 
 
-`mermaid` is pinned to 11.12.x on purpose: `@excalidraw/mermaid-to-excalidraw` 2.x looks up rendered SVG nodes by ID, and mermaid 11.13+ prefixes those IDs, which silently turns ER, class and state diagrams into flat images.
+## Self-hosting
 
-## Keyboard shortcuts
+1. Download the repo with `git pull https://github.com/HariharPrasadd/draw.git`.
+2. Run `npm install` to install dependencies.
+3. Login to Cloudflare with `npx wrangler login`.
 
-On top of Excalidraw's own (press `?` in the editor):
+4. Run `npx wrangler d1 create my-draw-db` and save the resultant `database_id`.
+5. Run `npx wrangler r2 bucket create my-draw-files`
 
-| Shortcut | Action |
-|---|---|
-| `⌘\` / `Ctrl+\` | Show or hide the drawings sidebar |
-| `⌘⇧\` / `Ctrl+Shift+\` | Show or hide the top bar |
-| `⌘⌃M` / `Ctrl+Alt+M` | Insert or edit a Mermaid diagram (`⌘⇧M` / `Ctrl+Shift+M` also works where the browser allows it) |
+Open wrangler.jsonc and make these changes: 
 
-Hovering (or keyboard-focusing) the matching buttons shows the shortcut.
+6. Change `name` to a new name for your Worker.
+7. Change `database_name` to `my-draw-db`.
+8. Change `database_id` to the ID from step 4.
+9. Change `bucket_name` to `my-draw-files`.
+10. Change the routes pattern to your domain, for example `draw.example.com`.
 
-## Accounts
+Now you make the Github sign-in app: 
 
-Anyone can sign in with GitHub; each account sees only its own drawings and library, plus drawings shared with it. Sessions are random tokens stored hashed in D1 (30 days, revoked on sign-out). Settings live under `vars` in `wrangler.jsonc`:
+11. On GitHub, go to Settings → Developer settings → OAuth Apps → New OAuth App.
+12. Set the Homepage URL to https://draw.example.com (modified according to your domain).
+13. Set Authorization callback URL to https://draw.example.com/api/auth/github/callback (modified according to your domain). 
+14. Click Register application.
+15. Copy the Client ID. Put it in GITHUB_CLIENT_ID in wrangler.jsonc.
+16. Click Generate a new client secret and copy it or save the generated secret in a temporary text file.
 
-- `SIGNUPS_OPEN`: set to `"false"` to stop new accounts while existing users can still sign in.
-- `MAX_BOARDS_PER_USER`, `MAX_SCENE_BYTES`, `MAX_STORAGE_BYTES_PER_USER`, `MAX_LIBRARY_BYTES`: per-user limits. Storage counts drawings and embedded images, including trashed drawings.
+17. Run `npx wrangler secret put GITHUB_CLIENT_SECRET`, and paste the client secret from the previous step.
 
-## Sharing
+18. To make the database tables, type `npm run db:migrate:remote`. If the command asks you to continue, type `y`.
 
-The owner of a drawing controls sharing from the Share button:
+To deploy it: 
 
-- **People**: add a GitHub username as viewer or editor. Invites are stored by numeric GitHub ID, so they work before the person has ever signed in (it appears under "Shared with me" on their first sign-in) and survive username changes. Unknown usernames are resolved through GitHub's public API.
-- **Link**: off, view-only, or "view; signed-in people can edit". Anonymous visitors only ever get view access. The link is `/s/<token>` with a random 192-bit token; resetting it revokes every copy handed out.
+19. Type `npm run deploy`.
+20. Wait 1 to 5 minutes for Cloudflare to set up the domain and its certificate.
+21. Open https://draw.example.com (or whatever the domain you deployed to is).
+22. Sign in with GitHub. If the sign-in is good, the steps are complete!
 
-Only the owner can rename, delete or change sharing. Everything stored for a drawing counts against the owner's storage limit.
+Optional settings: 
 
-## Live editing
+1. To stop new users from signing up, set `SIGNUPS_OPEN` to "false", then type npm run deploy again.
+2. To change the drawing or storage limits, change the MAX_... values, then type npm run deploy again.
+3. To keep your repo up to date with changes, type `git pull`, then `npm run db:migrate:remote`, then `npm run deploy`.
 
-Every open drawing connects over a WebSocket (`/api/boards/:id/live`) to a `BoardRoom` Durable Object (`worker/room.ts`), one per drawing:
-
-- **Sync**: clients send only elements whose `version` moved past what the room has. The room keeps the winner per element using Excalidraw's reconcile rule (higher version wins; on a tie, the lower `versionNonce`), relays accepted changes to everyone else, and acknowledges each batch. Clients merge incoming changes with `reconcileElements`.
-- **Saving**: the room is the only writer of a drawing's scene. It mirrors its working copy into its own SQLite storage (so nothing is lost if it is evicted) and writes the scene to D1 about 1.5 s after edits stop, enforcing the scene-size and storage limits. Once everyone leaves and D1 is up to date, the working copy is dropped.
-- **Images** are uploaded over HTTP (`PUT /api/boards/:id/files`, editors only) and announced over the socket; others fetch them with `GET /api/boards/:id/files?ids=…`.
-- **Presence**: cursors, laser pointer, selections and avatars use Excalidraw's built-in collaborator UI. Anonymous link viewers appear as "Guest".
-- **Offline**: the client reconnects with backoff; after reconnecting it compares against the room's copy and sends whatever the room is missing.
-- **Security**: the handshake requires this site's `Origin` (blocks cross-site WebSocket hijacking), a valid session or share token (sent as a `share.<token>` subprotocol because browsers cannot set headers on WebSockets), and the worker passes the room only an identity it has verified. Viewers cannot send edits. Messages are size-capped (8 MB) and rate-limited (60/s sustained per connection), elements are shape-checked, and a drawing holds at most 50 connections and 50,000 elements. Changing sharing, removing someone or deleting the drawing makes the room re-check every connection immediately; anyone who lost access (including after signing out) is disconnected, and role changes apply live.
-
-## Local development
-
-```bash
-npm install
-cp .dev.vars.example .dev.vars   # add GITHUB_CLIENT_SECRET to sign in locally
-npm run db:migrate:local
-npm run preview                  # builds, then serves the Worker at http://localhost:8799
-```
-
-Local GitHub sign-in needs `http://localhost:8799/api/auth/github/callback` to be accepted by the OAuth app.
-
-## Deployment
-
-```bash
-npm run db:migrate:remote   # whenever migrations/ has something new
-npm run deploy              # builds the client and deploys the Worker
-```
-
-`GITHUB_CLIENT_SECRET` is a Worker secret: `npx wrangler secret put GITHUB_CLIENT_SECRET`. The GitHub OAuth app's callback URL is `https://draw.hariharprasad.com/api/auth/github/callback`.
-
-The custom domain is attached through `routes` in `wrangler.jsonc` (`{ "pattern": "draw.hariharprasad.com", "custom_domain": true }`), which requires `hariharprasad.com` to be a zone on Cloudflare. `workers.dev` and preview URLs are disabled because sign-in only works on the real domain.
-
-D1 point-in-time recovery (`wrangler d1 time-travel`) and periodic exports should be used for backups.
+Have fun!
