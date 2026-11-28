@@ -233,7 +233,7 @@ function SignIn({ reason }: { reason: string }) {
   return (
     <main className="login-shell">
       <div className="login-form">
-        <h1>Drawings</h1>
+        <h1>Draw</h1>
         <a className="github-button" href={signInHref()}>
           <GithubLogo weight="fill" />
           <span>Sign in with GitHub</span>
@@ -316,7 +316,7 @@ function PublicBoard({ token }: { token: string }) {
     return (
       <main className="login-shell">
         <div className="login-form">
-          <h1>Drawings</h1>
+          <h1>Draw</h1>
           <p className="form-error" role="alert">{error}</p>
           <a className="github-button" href={signInHref()}><GithubLogo weight="fill" /><span>Sign in with GitHub</span></a>
         </div>
@@ -766,7 +766,19 @@ function Workspace({
           {isSidebarOpen ? <CaretLeft /> : <CaretRight />}
         </TipButton>
         <div className="brand-row">
-          <h1>Drawings</h1>
+          <div className="brand-name">
+            <h1>Draw</h1>
+            <a
+              className="repo-link"
+              href="https://github.com/HariharPrasadd/draw"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Draw on GitHub"
+              title="View source on GitHub"
+            >
+              <GithubLogo weight="fill" />
+            </a>
+          </div>
           <button className="icon-button primary" onClick={() => void createBoard()} aria-label="New drawing">
             <FilePlus />
           </button>

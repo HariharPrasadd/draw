@@ -1,4 +1,4 @@
-# Drawings
+# Draw
 
 A self-hosted Excalidraw workspace for `draw.hariharprasad.com` with live collaboration. One Cloudflare Worker serves the React client (as static assets) and the API, a Durable Object per drawing runs live editing, drawings, accounts and sharing live in D1, and embedded images and each person's library live in R2.
 

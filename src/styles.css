@@ -24,6 +24,9 @@ button { color: inherit; }
 .brand-row, .editor-header { display: flex; align-items: center; justify-content: space-between; }
 .brand-row { height: 36px; margin: 0 34px 10px 0; }
 .brand-row h1 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.brand-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.repo-link { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 3px; color: #111; font-size: 14px; opacity: .28; transition: opacity .18s ease, background .18s ease; }
+.repo-link:hover, .repo-link:focus-visible { opacity: .8; background: #eee; }
 
 .icon-button, .board-actions button, .collapse-button {
   display: grid; place-items: center; border: 0; border-radius: 3px; color: #111; background: transparent; cursor: pointer;
